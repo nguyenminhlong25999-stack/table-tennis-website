@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sửa kỹ thuật dựa trên nền bóng bàn số 1 thế giới</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--text:#eef4ff;--muted:#9eb0ca;--accent:#57d6b2;--line:#293a55;--orange:#ffbd69}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#18314a 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif}
+header{padding:28px max(20px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:800}.hero{display:flex;justify-content:space-between;gap:24px;align-items:end;flex-wrap:wrap}h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:10px 0}p{color:var(--muted);margin:8px 0}.pill{border:1px solid #376458;color:var(--accent);border-radius:30px;padding:7px 12px;font-size:12px}
+main{max-width:1120px;margin:26px auto;padding:0 20px 60px}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.card h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
+.drop{border:1.5px dashed #45617e;border-radius:14px;padding:24px;text-align:center;background:#0d1828}.drop strong{display:block;margin-bottom:5px}.drop input{max-width:100%;margin-top:12px;color:var(--muted)}
+video{width:100%;max-height:380px;background:#05080e;border-radius:12px;margin-top:14px;display:none}
+label{display:block;font-size:13px;color:#c4d2e7;margin:14px 0 6px}select,textarea,input[type=text]{width:100%;background:#0b1525;color:var(--text);border:1px solid #344965;border-radius:10px;padding:11px;font:inherit}textarea{min-height:82px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#082018;font-weight:800;cursor:pointer;margin-top:14px}button.secondary{background:#253750;color:var(--text);border:1px solid #3a506e}button:hover{filter:brightness(1.08)}
+.result{margin-top:16px;padding:16px;background:#0b1726;border:1px solid var(--line);border-radius:12px;display:none}.result h3{margin:0 0 8px;color:var(--accent)}.result ul{padding-left:20px;margin:8px 0}.result li{margin:7px 0}.tag{display:inline-block;background:#21374a;color:#b9f5e4;padding:4px 8px;border-radius:6px;font-size:11px;margin:2px}
+.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.principle{padding:12px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}.principle b{display:block;color:var(--accent);margin-bottom:4px}
+footer{max-width:1120px;margin:auto;padding:0 20px 30px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.principles{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div><div class="brand">SỬA KỸ THUẬT · NỀN TẢNG BÓNG BÀN ĐỈNH CAO</div><h1>Sửa kỹ thuật<br>dựa trên nền bóng bàn số 1 thế giới</h1><p>Đăng video, ghi nhận lỗi và nhận hướng sửa theo các nguyên tắc huấn luyện bóng bàn Trung Quốc.</p></div><span class="pill">BẢN DEMO · CHẠY TRÊN TRÌNH DUYỆT</span></div></header>
+<main>
+<div class="grid">
+<section class="card">
+<h2>01 / Video tập luyện</h2>
+<div class="drop"><strong>Chọn video bóng bàn của bạn</strong><span class="muted">MP4, WebM hoặc MOV · Video chỉ được mở cục bộ trên thiết bị này</span><br><input id="videoFile" type="file" accept="video/*"></div>
+<video id="player" controls></video>
+<label for="clipTitle">Tên bài tập / ghi chú</label><input id="clipTitle" type="text" placeholder="Ví dụ: FH loop gần bàn, bóng xoáy xuống">
+<label for="skill">Kỹ thuật muốn phân tích</label>
+<select id="skill"><option value="fh">Forehand loop (giật thuận tay)</option><option value="bh">Backhand loop / flick (trái tay)</option><option value="foot">Di chuyển và bộ chân</option><option value="serve">Giao bóng</option><option value="receive">Đỡ giao bóng</option><option value="block">Block / counter-topspin</option></select>
+<label for="issue">Bạn nghi mình mắc lỗi gì?</label>
+<select id="issue"><option value="unsure">Chưa xác định được lỗi</option><option value="arm">Chỉ dùng cánh tay, thiếu lực thân người</option><option value="late">Tiếp xúc bóng muộn</option><option value="balance">Mất thăng bằng / hồi vị chậm</option><option value="angle">Góc mặt vợt chưa ổn định</option><option value="timing">Sai nhịp, đánh khi bóng chưa ở điểm phù hợp</option><option value="long">Đánh quá dài / bóng thường ra cuối bàn</option><option value="net">Bóng thường mắc lưới</option></select>
+<label for="notes">Mô tả thêm (tùy chọn)</label><textarea id="notes" placeholder="Ví dụ: bóng thường bay dài khi đối thủ giật xoáy xuống..."></textarea>
+<button id="analyze">Tạo phiếu phân tích kỹ thuật</button>
+<div class="result" id="result" aria-live="polite"></div>
+</section>
+<aside class="card">
+<h2>02 / Nguyên tắc kỹ thuật</h2>
+<p class="muted">Các nguyên tắc nền tảng thường gặp trong huấn luyện bóng bàn Trung Quốc. Đây là khung tham khảo, không phải kết luận tự động từ hình ảnh.</p>
+<div class="principles">
+<div class="principle"><b>先动脚 — Chân trước</b><span class="muted">Di chuyển để đưa cơ thể vào vị trí đánh thuận lợi.</span></div>
+<div class="principle"><b>重心转换 — Chuyển trọng tâm</b><span class="muted">Phối hợp chân, hông và thân người; tránh chỉ vung tay.</span></div>
+<div class="principle"><b>迎前击球 — Đón bóng phía trước</b><span class="muted">Chọn điểm tiếp xúc phù hợp, không để bóng trôi quá sát người.</span></div>
+<div class="principle"><b>还原 — Hồi vị</b><span class="muted">Trở về tư thế sẵn sàng ngay sau mỗi cú đánh.</span></div>
+<div class="principle"><b>协调发力 — Phát lực phối hợp</b><span class="muted">Lực truyền có trình tự, động tác gọn và cân bằng.</span></div>
+<div class="principle"><b>稳定性 — Tính ổn định</b><span class="muted">Ưu tiên điểm rơi và chất lượng bóng ổn định trước khi tăng lực.</span></div>
+</div>
+</aside>
+</div>
+<section class="card" style="margin-top:18px">
+<h2>03 / Cách quay video để phân tích tốt hơn</h2>
+<div class="principles">
+<div class="principle"><b>Góc ngang</b><span class="muted">Đặt máy ngang tầm bàn để quan sát điểm tiếp xúc, quỹ đạo và khoảng cách cơ thể với bàn.</span></div>
+<div class="principle"><b>Góc phía sau</b><span class="muted">Quay toàn thân để nhìn bộ chân, độ rộng stance và hồi vị.</span></div>
+<div class="principle"><b>Quay chậm và đủ sáng</b><span class="muted">Giữ trọn người chơi, bàn và bóng trong khung hình; tránh cắt mất chân hoặc vợt.</span></div>
+<div class="principle"><b>Quay nhiều quả liên tiếp</b><span class="muted">Một chuỗi 5–10 quả giúp đánh giá tính ổn định tốt hơn một cú đánh đơn lẻ.</span></div>
+</div>
+</section>
+</main>
+<footer>Demo này chưa dùng AI thị giác máy tính: trang không tự nhận diện bóng, khớp cơ thể hay góc vợt. Phiếu phân tích được tạo từ kỹ thuật và lỗi bạn chọn. Muốn chấm video tự động cần tích hợp backend phân tích video / pose estimation và kiểm chứng bởi HLV.</footer>
+<script>
+const fileInput=document.getElementById('videoFile'),player=document.getElementById('player');
+let currentUrl=null;
+fileInput.addEventListener('change',()=>{const f=fileInput.files[0];if(!f)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(f);player.src=currentUrl;player.style.display='block';player.load();});
+const library={
+fh:{
+unsure:['Kiểm tra tư thế chuẩn bị: chân rộng vừa vai, gối thả lỏng và thân người cân bằng.','Quan sát điểm tiếp xúc có ở phía trước thân người không.','Tập giật chậm 10 quả, ưu tiên chất lượng tiếp xúc và hồi vị.'],
+arm:['Không cố tăng lực bằng cách vung tay lớn. Bắt đầu lực từ chân và chuyển trọng tâm, phối hợp hông–thân–cẳng tay.','Giữ cánh tay tương đối thả lỏng; kết thúc động tác cân bằng để sẵn sàng quả tiếp theo.','Bài tập: FH loop ở tốc độ 60–70%, tập cảm giác phối hợp thân người trước khi tăng tốc.'],
+late:['Chủ động điều chỉnh bước chân để đến vị trí sớm hơn; đừng chờ bóng sát người.','Chuẩn bị vợt sớm và chọn điểm tiếp xúc phía trước cơ thể trong phạm vi thoải mái.','Bài tập: tập đa điểm chậm, ưu tiên di chuyển trước rồi mới vung vợt.'],
+balance:['Hạ trọng tâm vừa phải, giữ hai chân linh hoạt và tránh đứng thẳng khi đánh.','Sau cú đánh, thu động tác và hồi về tư thế trung tính thay vì để đà kéo người lệch khỏi vị trí.','Bài tập: đánh 1 quả – hồi vị – dừng kiểm tra thăng bằng.'],
+angle:['Giữ góc mặt vợt phù hợp với độ xoáy và độ cao của bóng; không cố định một góc cho mọi quả.','Tập tiếp xúc mỏng và ổn định trước khi tăng lực.','Ghi lại 10 quả cùng một loại bóng để so sánh độ mở mặt vợt và điểm rơi.'],
+timing:['Đọc độ cao và nhịp nảy của bóng, chuẩn bị động tác trước khi bóng đến vùng đánh.','Tập chọn một điểm tiếp xúc nhất quán, không vội đánh khi bóng còn quá thấp hoặc đã trôi qua.','Bài tập: feed bóng đều, đánh ở nhịp đã chọn rồi tăng dần tốc độ.'],
+long:['Kiểm tra xem mặt vợt có mở quá nhiều hoặc lực đánh hướng về trước quá mạnh không.','Điều chỉnh độ ma sát và hướng lực theo độ xoáy; không sửa bằng cách đóng mặt vợt đột ngột.','Tập đưa bóng vào 2/3 bàn trước, sau đó mới tăng độ sâu.'],
+net:['Kiểm tra điểm tiếp xúc có quá thấp hoặc động tác thiếu hướng nâng/ma sát không.','Đọc xoáy xuống của bóng; điều chỉnh góc mặt vợt và đường vung phù hợp thay vì chỉ tăng lực.','Tập với bóng xoáy xuống nhẹ, tăng dần độ xoáy khi đã ổn định.']},
+bh:{unsure:['Quan sát điểm tiếp xúc trước thân người và độ ổn định của khuỷu tay.','Giữ động tác gọn, chuẩn bị sớm và hồi vị ngay sau cú đánh.'],arm:['Giữ khuỷu tay làm điểm hỗ trợ tương đối ổn định; phối hợp cẳng tay, cổ tay và thân người vừa đủ.','Không khóa cứng cổ tay hoặc cố bẻ cổ tay quá mức.'],late:['Chuẩn bị vợt sớm và đưa cơ thể vào vị trí; tiếp xúc bóng trước thân người.','Tập block/chặn đều rồi chuyển dần sang chủ động tăng xoáy.'],balance:['Giữ trọng tâm ở giữa hai chân, tránh ngả người ra sau khi đánh trái tay.','Sau cú đánh, hồi về tư thế sẵn sàng.'],angle:['Điều chỉnh góc mặt vợt theo xoáy đến; ưu tiên góc ổn định và tiếp xúc chắc.','Tập cùng một loại bóng trước khi thay đổi độ xoáy.'],timing:['Chọn điểm tiếp xúc ổn định theo độ nảy; chuẩn bị sớm thay vì vung vợt gấp.'],long:['Giảm hướng đẩy về trước, điều chỉnh góc và độ ma sát theo bóng đến.'],net:['Kiểm tra điểm tiếp xúc và khả năng nâng bóng; đừng chỉ mở mặt vợt mà bỏ qua độ xoáy.']},
+foot:{unsure:['Quan sát bước đầu tiên sau khi xác định hướng bóng.','Giữ tư thế thấp vừa phải, bước nhỏ điều chỉnh và hồi vị sau đánh.'],arm:['Ưu tiên đưa chân và thân người tới vị trí trước; tránh với tay đánh khi chân chưa di chuyển.'],late:['Tập split-step nhẹ và bước khởi động đúng hướng khi đối phương chạm bóng.','Dùng bước nhỏ để điều chỉnh khoảng cách cuối cùng.'],balance:['Không bắt chéo chân tùy tiện khi cần đổi hướng nhanh; giữ trọng tâm linh hoạt.','Tập di chuyển sang hai góc rồi hồi vị về trung tâm.'],angle:['Lỗi góc vợt không phải trọng tâm của bài bộ chân; quay thêm góc sau để kiểm tra vị trí cơ thể.'],timing:['Tập nhịp: đọc hướng bóng – bước đầu – điều chỉnh – đánh – hồi vị.'],long:['Kiểm tra xem cơ thể có bị lao quá đà khiến điểm tiếp xúc mất ổn định không.'],net:['Kiểm tra vị trí đến bóng; nếu phải với hoặc cúi quá sâu, điều chỉnh bước chân sớm hơn.']},
+serve:{unsure:['Quay cận cảnh tay tung bóng và tay cầm vợt, đồng thời giữ bàn trong khung hình.','Tập độ nhất quán của tung bóng và điểm tiếp xúc trước khi biến hóa.'],arm:['Giữ động tác gọn, thả lỏng; tạo xoáy bằng tiếp xúc có kiểm soát thay vì gồng toàn cánh tay.'],late:['Quan sát sự đồng bộ giữa tung bóng và vung vợt; chọn điểm tiếp xúc lặp lại được.'],balance:['Giữ thăng bằng trong suốt động tác và sẵn sàng cho quả trả giao bóng.'],angle:['Thay đổi vị trí tiếp xúc trên bóng để tạo xoáy khác nhau; tránh thay đổi góc một cách ngẫu nhiên.'],timing:['Luyện tung bóng nhất quán và tiếp xúc ở nhịp quen thuộc.'],long:['Kiểm tra độ dài giao bóng, lực hướng về trước và điểm chạm; tập mục tiêu ngắn/dài riêng.'],net:['Kiểm tra độ cao qua lưới và điểm chạm; tập giao bóng thấp nhưng vẫn có biên an toàn.']},
+receive:{unsure:['Đọc động tác đối thủ và quan sát bóng sau khi nảy; đừng quyết định góc vợt quá sớm.','Tập đỡ từng loại xoáy riêng biệt.'],arm:['Giữ động tác ngắn, điều khiển bằng cảm giác tiếp xúc thay vì vung tay lớn.'],late:['Đứng ở tư thế sẵn sàng và chuẩn bị vợt trước khi đối phương giao.'],balance:['Giữ trọng tâm linh hoạt, không đứng dồn hết trọng lượng lên gót chân.'],angle:['Đọc xoáy trước khi điều chỉnh góc mặt vợt; cùng một động tác có thể cần góc khác nhau.'],timing:['Chờ bóng nảy và chọn điểm tiếp xúc phù hợp với kiểu đỡ: đẩy, flick hoặc chặn.'],long:['Giảm lực đẩy về trước và kiểm soát góc mặt vợt theo xoáy.'],net:['Với xoáy xuống, cần nâng và ma sát phù hợp; với xoáy lên, tránh mở mặt vợt quá mức.']},
+block:{unsure:['Giữ tư thế gọn, vợt ở trước thân và quan sát độ xoáy của cú giật đến.','Tập block đều trước khi chuyển sang counter-topspin.'],arm:['Hạn chế vung tay lớn khi block; dùng góc vợt và vị trí để hấp thụ/điều hướng lực.'],late:['Đưa vợt về vị trí sẵn sàng sớm; chọn điểm tiếp xúc trước khi bóng trôi sâu.'],balance:['Giữ thân người ổn định, gối linh hoạt và hồi vị ngay sau block/counter.'],angle:['Góc vợt cần điều chỉnh theo xoáy và tốc độ bóng đến; không dùng một góc cố định.'],timing:['Đọc nhịp bóng và tiếp xúc ở thời điểm ổn định; tập block trước rồi tăng chủ động.'],long:['Kiểm tra góc mặt vợt và lực đẩy; dùng lực vừa đủ, tránh đánh xuyên quá nhiều.'],net:['Kiểm tra bóng đến có xoáy xuống hay không; điều chỉnh góc và hướng lực, không chỉ tăng lực.']}
+};
+const names={fh:'Forehand loop',bh:'Backhand',foot:'Bộ chân',serve:'Giao bóng',receive:'Đỡ giao bóng',block:'Block / counter-topspin'};
+const issueNames={unsure:'Chưa xác định',arm:'Thiếu phối hợp thân người',late:'Tiếp xúc muộn',balance:'Mất thăng bằng',angle:'Góc mặt vợt',timing:'Sai nhịp',long:'Bóng ra dài',net:'Bóng mắc lưới'};
+document.getElementById('analyze').addEventListener('click',()=>{
+ const skill=document.getElementById('skill').value,issue=document.getElementById('issue').value;
+ const notes=document.getElementById('notes').value.trim(),title=document.getElementById('clipTitle').value.trim();
+ const tips=library[skill][issue]||library[skill].unsure;
+ const box=document.getElementById('result');
+ box.innerHTML=`<h3>Phiếu phân tích: ${names[skill]}</h3><span class="tag">${issueNames[issue]}</span>${title?`<p><b>Bài tập:</b> ${escapeHtml(title)}</p>`:''}<p><b>Nhận định ban đầu:</b> Đây là hướng kiểm tra dựa trên lỗi bạn tự chọn, chưa phải kết luận đã được xác nhận từ video.</p><b>Điểm cần kiểm tra và hướng sửa</b><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>${notes?`<p><b>Ghi chú của bạn:</b> ${escapeHtml(notes)}</p>`:''}<p class="muted">Theo dõi 10–20 lần lặp. Chỉ thay đổi một yếu tố mỗi lượt tập để biết điều chỉnh nào có hiệu quả.</p>`;
+ box.style.display='block';
+});
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+
+<style>
+.admin-dad {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 25px;
+    text-align: center;
+    background: #171329;
+    border: 2px solid #9333ea;
+    border-radius: 18px;
+    box-shadow: 0 0 18px #7e22ce55;
+}
+
+.admin-dad h2 {
+    color: #d8a7ff;
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+
+.admin-dad-content img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.admin-dad-content p {
+    color: white;
+    font-size: 16px;
+    margin-top: 15px;
+}
+</style>
+<section class="admin-dad">
+    <h2>🏓 ADMIN VÀ BỐ 😁😁</h2>
+
+    <div class="admin-dad-content">
+        <img src="admin-bo.jpg" alt="Admin và bố">
+
+        <p>
+            Người đồng hành phía sau mỗi trận đấu!
+        </p>
+    </div>
+</section>
+
+</body>
+</html>
