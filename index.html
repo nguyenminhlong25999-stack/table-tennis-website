@@ -190,12 +190,24 @@ function metrics(p){
  }
  return {knee:avg(knee),elbow:avg(elbow),torso:avg(torso),rotation:span(rot)};
 }
-function sample(data,progress){
+function sample(data,t){
  if(!data.length)return null;
- const f=progress*(data.length-1),i=Math.floor(f),A=data[i],B=data[Math.min(data.length-1,i+1)],k=f-i,mix=(x,y)=>x+(y-x)*k;
- return {time:mix(A.time,B.time),
-  world:A.world.map((v,n)=>({x:mix(v.x,B.world[n].x),y:mix(v.y,B.world[n].y),z:mix(v.z,B.world[n].z)})),
+ let j=data.findIndex(d=>d.time>=t);if(j<0)j=data.length-1;
+ const A=data[Math.max(0,j-1)],B=data[j],k=B.time>A.time?Math.min(1,Math.max(0,(t-A.time)/(B.time-A.time))):0,mix=(x,y)=>x+(y-x)*k;
+ return {world:A.world.map((v,n)=>({x:mix(v.x,B.world[n].x),y:mix(v.y,B.world[n].y),z:mix(v.z,B.world[n].z)})),
   image:A.image.map((v,n)=>({x:mix(v.x,B.image[n].x),y:mix(v.y,B.image[n].y),visibility:v.visibility}))};
+}
+// Dời khung xương theo vị trí hông trong video (world landmarks luôn lấy hông làm gốc)
+const mid=(l,a,b)=>({x:(l[a].x+l[b].x)/2,y:(l[a].y+l[b].y)/2});
+function moved(data,f,video){
+ const asp=(video.videoWidth||16)/(video.videoHeight||9);
+ let world=0,image=0;
+ for(const d of data){
+  const ws=mid(d.world,11,12),wh=mid(d.world,23,24),is=mid(d.image,11,12),ih=mid(d.image,23,24);
+  world+=Math.hypot(ws.x-wh.x,ws.y-wh.y);image+=Math.hypot((is.x-ih.x)*asp,is.y-ih.y);
+ }
+ const k=image?world/image:0,h=mid(f.image,23,24),h0=mid(data[0].image,23,24),dx=(h.x-h0.x)*asp*k,dy=(h.y-h0.y)*k;
+ return f.world.map(v=>({x:v.x+dx,y:v.y+dy,z:v.z}));
 }
 function drawOverlay(canvas,video,frame,color){
  const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width*devicePixelRatio)),h=Math.max(1,Math.round(r.height*devicePixelRatio));
@@ -206,31 +218,48 @@ function drawOverlay(canvas,video,frame,color){
  c.beginPath();for(const [a,b] of connections){if(lm[a]&&lm[b]&&(lm[a].visibility??1)>.35&&(lm[b].visibility??1)>.35){c.moveTo(ox+lm[a].x*dw,oy+lm[a].y*dh);c.lineTo(ox+lm[b].x*dw,oy+lm[b].y*dh)}}c.stroke();
  for(const q of lm){if((q.visibility??1)>.4){c.beginPath();c.arc(ox+q.x*dw,oy+q.y*dh,2.6*devicePixelRatio,0,Math.PI*2);c.fill()}}
 }
-let playing=false,playPos=0,lastTick=0;
+let playing=false;
 const lastIndex=()=>Math.max(userData.length,refData.length)-1;
-function render(progress){
- playPos=progress;
- for(const [data,group,video,canvas,color,offset] of [[userData,groupA,userVideo,$("userOverlay"),"#ff8a1f",-.8],[refData,groupB,refVideo,$("refOverlay"),"#5cd6ff",.8]]){
-  const f=sample(data,progress);
-  draw3D(group,f?.world,color,offset);drawOverlay(canvas,video,f,color);
-  if(f&&Number.isFinite(video.duration)&&!video.seeking)video.currentTime=Math.min(video.duration-.02,f.time);
- }
- currentIndex=Math.round(progress*Math.max(0,lastIndex()));
- $("frameRange").value=currentIndex;$("frameLabel").textContent=(currentIndex+1)+"/"+(lastIndex()+1);
- $("syncRange").value=Math.round(progress*100);$("syncLabel").textContent=Math.round(progress*100)+"%";
+const first=d=>d[0].time,len=d=>Math.max(.1,d[d.length-1].time-first(d));
+const progressOf=(d,v)=>Math.min(1,Math.max(0,(v.currentTime-first(d))/len(d)));
+function render(p){
+ for(const [d,v] of [[userData,userVideo],[refData,refVideo]])if(d.length)v.currentTime=first(d)+p*len(d);
 }
 function showFrame(index){const max=lastIndex();render(max>0?index/max:0)}
-function setPlaying(on){playing=on;lastTick=0;$("playBtn").textContent=on?"⏸ Tạm dừng":"▶ Phát";if(on){userVideo.pause();refVideo.pause()}}
-function animate(now){
+function setPlaying(on){
+ const ok=on&&userData.length>0&&refData.length>0;
+ if(ok&&progressOf(userData,userVideo)>=.99)render(0);
+ playing=ok;$("playBtn").textContent=ok?"⏸ Tạm dừng":"▶ Phát";
+ for(const v of [userVideo,refVideo]){if(ok){v.muted=true;v.play().catch(()=>setPlaying(false))}else v.pause()}
+}
+function animate(){
  requestAnimationFrame(animate);
- if(!playing||!userData.length||!refData.length)return;
- if(lastTick){const length=Math.max(1,userData[userData.length-1].time-userData[0].time);render((playPos+(now-lastTick)/1000*Number($("speed").value)/length)%1)}
- lastTick=now;
+ if(playing){
+  const speed=Number($("speed").value),p=progressOf(userData,userVideo);
+  // Video mẫu chạy nhanh/chậm hơn để hai động tác bắt đầu và kết thúc cùng lúc
+  userVideo.playbackRate=speed;refVideo.playbackRate=Math.min(16,Math.max(.0625,speed*len(refData)/len(userData)));
+  if(p>=.999||userVideo.ended){render(0);userVideo.play();refVideo.play()}
+  else{
+   const want=first(refData)+p*len(refData);
+   if(!refVideo.seeking&&Math.abs(refVideo.currentTime-want)>.15)refVideo.currentTime=want;
+   if(refVideo.paused&&!refVideo.ended)refVideo.play().catch(()=>{});
+  }
+ }
+ // Khung xương luôn lấy đúng thời điểm mà video đang hiển thị
+ for(const [data,group,video,canvas,color,offset] of [[userData,groupA,userVideo,$("userOverlay"),"#ff8a1f",-1],[refData,groupB,refVideo,$("refOverlay"),"#5cd6ff",1]]){
+  const f=sample(data,video.currentTime);
+  draw3D(group,f&&moved(data,f,video),color,offset);drawOverlay(canvas,video,f,color);
+ }
+ if(userData.length&&refData.length){
+  const p=progressOf(userData,userVideo);currentIndex=Math.round(p*lastIndex());
+  $("frameRange").value=currentIndex;$("frameLabel").textContent=(currentIndex+1)+"/"+(lastIndex()+1);
+  $("syncRange").value=Math.round(p*100);$("syncLabel").textContent=Math.round(p*100)+"%";
+ }
 }
 requestAnimationFrame(animate);
 $("playBtn").addEventListener("click",()=>setPlaying(!playing));
 for(const [id,toProgress] of [["syncRange",v=>v/100],["frameRange",v=>lastIndex()>0?v/lastIndex():0]])
- $(id).addEventListener("input",e=>{setPlaying(false);if(userData.length&&refData.length)render(toProgress(Number(e.target.value)))});
+ $(id).addEventListener("input",e=>{const v=Number(e.target.value);setPlaying(false);if(userData.length&&refData.length)render(toProgress(v))});
 $("modelBtn").addEventListener("click",async()=>{
  $("modelBtn").disabled=true;setStatus("Đang tải MediaPipe Pose Landmarker 3D...");
  try{
