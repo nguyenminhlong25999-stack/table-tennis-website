@@ -93,6 +93,7 @@ footer{padding-bottom:28px;color:var(--muted);font-size:12px}
    <div class="cardhead"><div><h2>Mô hình chuyển động 3D</h2></div></div>
    <div class="viewer"><canvas id="threeCanvas"></canvas></div>
    <p style="font-size:12px;margin-top:9px">Kéo để xoay góc nhìn · cuộn để phóng to. Hai mô hình được đặt cạnh nhau để quan sát.</p>
+   <div class="scrub"><button id="playBtn" disabled>▶ Phát</button><select id="speed" aria-label="Tốc độ phát" style="width:auto"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div>
    <div class="scrub"><span>Khung hình</span><input id="frameRange" type="range" min="0" max="0" value="0" disabled><span id="frameLabel">—</span></div>
    <div class="tip">Mô hình 3D là ước lượng từ camera đơn. Để so sánh có ý nghĩa, hai video nên quay cùng góc, toàn thân rõ nét và cùng một kỹ thuật.</div>
   </section>
@@ -143,7 +144,7 @@ function attachFile(inputId,video,isUser){
   const url=URL.createObjectURL(f);
   if(isUser){if(userURL)URL.revokeObjectURL(userURL);userURL=url;userData=[]}
   else{if(refURL)URL.revokeObjectURL(refURL);refURL=url;refData=[]}
-  video.src=url;video.load();video.parentElement.classList.add("has");$("analyzeBtn").disabled=!(ready&&userURL&&refURL);
+  setPlaying(false);$("playBtn").disabled=true;video.src=url;video.load();video.parentElement.classList.add("has");$("analyzeBtn").disabled=!(ready&&userURL&&refURL);
   setStatus(isUser?"Đã tải video của bạn.":"Đã tải video mẫu.");
  });
 }
@@ -160,15 +161,14 @@ const groupA=new THREE.Group(),groupB=new THREE.Group();scene.add(groupA,groupB)
 function resize(){const r=$("threeCanvas").getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe($("threeCanvas").parentElement);resize();
 (function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
-function clearGroup(g){while(g.children.length){const o=g.children.pop();o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}}
+const UP=new THREE.Vector3(0,1,0),boneGeo=new THREE.CylinderGeometry(.018,.018,1,8),jointGeo=new THREE.SphereGeometry(.03,10,8);
 function draw3D(g,pts,color,offset){
- clearGroup(g);if(!pts?.length)return;
+ if(!pts?.length){g.visible=false;return}
+ g.visible=true;
+ if(!g.children.length){const mat=new THREE.MeshStandardMaterial({color});connections.forEach(()=>g.add(new THREE.Mesh(boneGeo,mat)));pts.forEach(()=>g.add(new THREE.Mesh(jointGeo,mat)))}
  const p=pts.map(v=>new THREE.Vector3(v.x+offset,-v.y,-v.z));
- const mat=new THREE.LineBasicMaterial({color});
- const seg=[];for(const [a,b] of connections)if(p[a]&&p[b])seg.push(p[a],p[b]);
- g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),mat));
- const sphere=new THREE.SphereGeometry(.022,8,7),jm=new THREE.MeshStandardMaterial({color});
- p.forEach(v=>{const m=new THREE.Mesh(sphere,jm);m.position.copy(v);g.add(m)});
+ connections.forEach(([a,b],i)=>{const m=g.children[i],d=p[b].clone().sub(p[a]),len=d.length();m.position.copy(p[a]).addScaledVector(d,.5);m.scale.set(1,len||1e-6,1);m.quaternion.setFromUnitVectors(UP,d.normalize())});
+ p.forEach((v,i)=>g.children[connections.length+i].position.copy(v));
 }
 function angle(a,b,c){const u=new THREE.Vector3(a.x-b.x,a.y-b.y,a.z-b.z),v=new THREE.Vector3(c.x-b.x,c.y-b.y,c.z-b.z);return u.length()&&v.length()?THREE.MathUtils.radToDeg(u.angleTo(v)):null}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -190,7 +190,13 @@ function metrics(p){
  }
  return {knee:avg(knee),elbow:avg(elbow),torso:avg(torso),rotation:span(rot)};
 }
-function nearest(data,progress){if(!data.length)return null;return data[Math.min(data.length-1,Math.round(progress*(data.length-1)))];}
+function sample(data,progress){
+ if(!data.length)return null;
+ const f=progress*(data.length-1),i=Math.floor(f),A=data[i],B=data[Math.min(data.length-1,i+1)],k=f-i,mix=(x,y)=>x+(y-x)*k;
+ return {time:mix(A.time,B.time),
+  world:A.world.map((v,n)=>({x:mix(v.x,B.world[n].x),y:mix(v.y,B.world[n].y),z:mix(v.z,B.world[n].z)})),
+  image:A.image.map((v,n)=>({x:mix(v.x,B.image[n].x),y:mix(v.y,B.image[n].y),visibility:v.visibility}))};
+}
 function drawOverlay(canvas,video,frame,color){
  const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width*devicePixelRatio)),h=Math.max(1,Math.round(r.height*devicePixelRatio));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -200,20 +206,31 @@ function drawOverlay(canvas,video,frame,color){
  c.beginPath();for(const [a,b] of connections){if(lm[a]&&lm[b]&&(lm[a].visibility??1)>.35&&(lm[b].visibility??1)>.35){c.moveTo(ox+lm[a].x*dw,oy+lm[a].y*dh);c.lineTo(ox+lm[b].x*dw,oy+lm[b].y*dh)}}c.stroke();
  for(const q of lm){if((q.visibility??1)>.4){c.beginPath();c.arc(ox+q.x*dw,oy+q.y*dh,2.6*devicePixelRatio,0,Math.PI*2);c.fill()}}
 }
-function showFrame(index){
- currentIndex=index;const max=Math.max(userData.length,refData.length)-1,progress=max>0?index/max:0;
- const a=nearest(userData,progress),b=nearest(refData,progress);
- if(a){draw3D(groupA,a.world,0xff8a1f,-.8);drawOverlay($("userOverlay"),userVideo,a, "#ff8a1f");}
- if(b){draw3D(groupB,b.world,0x5cd6ff,.8);drawOverlay($("refOverlay"),refVideo,b, "#5cd6ff");}
- if(a&&Number.isFinite(userVideo.duration))userVideo.currentTime=Math.min(userVideo.duration-.02,a.time);
- if(b&&Number.isFinite(refVideo.duration))refVideo.currentTime=Math.min(refVideo.duration-.02,b.time);
- $("frameLabel").textContent=(index+1)+"/"+(max+1);
+let playing=false,playPos=0,lastTick=0;
+const lastIndex=()=>Math.max(userData.length,refData.length)-1;
+function render(progress){
+ playPos=progress;
+ for(const [data,group,video,canvas,color,offset] of [[userData,groupA,userVideo,$("userOverlay"),"#ff8a1f",-.8],[refData,groupB,refVideo,$("refOverlay"),"#5cd6ff",.8]]){
+  const f=sample(data,progress);
+  draw3D(group,f?.world,color,offset);drawOverlay(canvas,video,f,color);
+  if(f&&Number.isFinite(video.duration)&&!video.seeking)video.currentTime=Math.min(video.duration-.02,f.time);
+ }
+ currentIndex=Math.round(progress*Math.max(0,lastIndex()));
+ $("frameRange").value=currentIndex;$("frameLabel").textContent=(currentIndex+1)+"/"+(lastIndex()+1);
+ $("syncRange").value=Math.round(progress*100);$("syncLabel").textContent=Math.round(progress*100)+"%";
 }
-$("syncRange").addEventListener("input",e=>{
- const p=Number(e.target.value)/100;$("syncLabel").textContent=e.target.value+"%";
- if(userData.length&&refData.length){const n=Math.max(userData.length,refData.length)-1;$("frameRange").value=Math.round(p*n);showFrame(Math.round(p*n))}
-});
-$("frameRange").addEventListener("input",e=>{const n=Math.max(userData.length,refData.length)-1,p=n>0?Number(e.target.value)/n:0;$("syncRange").value=Math.round(p*100);$("syncLabel").textContent=$("syncRange").value+"%";showFrame(Number(e.target.value))});
+function showFrame(index){const max=lastIndex();render(max>0?index/max:0)}
+function setPlaying(on){playing=on;lastTick=0;$("playBtn").textContent=on?"⏸ Tạm dừng":"▶ Phát";if(on){userVideo.pause();refVideo.pause()}}
+function animate(now){
+ requestAnimationFrame(animate);
+ if(!playing||!userData.length||!refData.length)return;
+ if(lastTick){const length=Math.max(1,userData[userData.length-1].time-userData[0].time);render((playPos+(now-lastTick)/1000*Number($("speed").value)/length)%1)}
+ lastTick=now;
+}
+requestAnimationFrame(animate);
+$("playBtn").addEventListener("click",()=>setPlaying(!playing));
+for(const [id,toProgress] of [["syncRange",v=>v/100],["frameRange",v=>lastIndex()>0?v/lastIndex():0]])
+ $(id).addEventListener("input",e=>{setPlaying(false);if(userData.length&&refData.length)render(toProgress(Number(e.target.value)))});
 $("modelBtn").addEventListener("click",async()=>{
  $("modelBtn").disabled=true;setStatus("Đang tải MediaPipe Pose Landmarker 3D...");
  try{
@@ -229,7 +246,7 @@ function seek(video,t){return new Promise((resolve,reject)=>{
 })}
 async function analyzeVideo(video,label,onProgress){
  if(!video.duration||!Number.isFinite(video.duration))throw new Error(label+": video chưa tải xong hoặc không đọc được.");
- const n=Math.min(40,Math.max(12,Math.ceil(video.duration*1.4))),times=Array.from({length:n},(_,i)=>Math.max(0,Math.min(video.duration-.04,.02+(video.duration-.05)*i/(n-1))));
+ const n=Math.min(180,Math.max(20,Math.ceil(video.duration*12))),times=Array.from({length:n},(_,i)=>Math.max(0,Math.min(video.duration-.04,.02+(video.duration-.05)*i/(n-1))));
  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");const result=[];
  for(let i=0;i<times.length;i++){
   await seek(video,times[i]);const vw=video.videoWidth||640,vh=video.videoHeight||360,scale=Math.min(640/vw,360/vh);
@@ -262,7 +279,7 @@ function buildReport(a,b){
 }
 $("analyzeBtn").addEventListener("click",async()=>{
  if(!ready||!userURL||!refURL)return;
- $("analyzeBtn").disabled=true;$("modelBtn").disabled=true;setProgress(0);userData=[];refData=[];
+ $("analyzeBtn").disabled=true;$("modelBtn").disabled=true;setPlaying(false);$("playBtn").disabled=true;setProgress(0);userData=[];refData=[];
  try{
   setStatus("Đang phân tích video của bạn...");
   userData=await analyzeVideo(userVideo,"Video của bạn",v=>setProgress(v*48));
@@ -274,7 +291,7 @@ $("analyzeBtn").addEventListener("click",async()=>{
   const max=Math.max(userData.length,refData.length)-1;
   $("frameRange").max=max;$("frameRange").value=0;$("frameRange").disabled=false;
   $("syncRange").disabled=false;$("syncRange").value=0;$("syncLabel").textContent="0%";
-  showFrame(0);buildReport(a,b);setProgress(100);
+  $("playBtn").disabled=false;showFrame(0);buildReport(a,b);setProgress(100);setPlaying(true);
   setStatus(`Hoàn tất. Nhận diện được ${userData.length} khung hình ở video của bạn và ${refData.length} khung hình ở video mẫu.`);
  }catch(e){console.error(e);setStatus("Chưa phân tích được: "+e.message)}
  finally{$("analyzeBtn").disabled=!(ready&&userURL&&refURL);$("modelBtn").disabled=false}
