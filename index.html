@@ -124,10 +124,11 @@ footer{padding-bottom:28px;color:var(--muted);font-size:12px}
 </main>
 <footer>Prototype độc lập chạy trong trình duyệt. AI pose estimation sử dụng MediaPipe Pose Landmarker; Three.js hiển thị bộ xương 3D. Chưa nhận diện bóng, mặt vợt, điểm chạm, độ xoáy hoặc lực tác động. Kết quả không thay thế đánh giá trực tiếp của HLV.</footer>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
-import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 const $=id=>document.getElementById(id);
 const userVideo=$("userVideo"),refVideo=$("refVideo");
