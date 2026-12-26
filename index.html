@@ -1,626 +1,283 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sửa kỹ thuật bóng bàn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table Tennis AI Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
- --bg:#0b1220;
- --panel:#121d30;
- --text:#eef4ff;
- --muted:#9eb0ca;
- --accent:#57d6b2;
- --line:#293a55;
-}
-* { box-sizing:border-box; }
-body {
- margin:0;
- background:var(--bg);
- color:var(--text);
- font:15px/1.55 system-ui,sans-serif;
-}
-header {
- padding:30px 20px;
- border-bottom:1px solid var(--line);
- max-width:1120px;
- margin:auto;
-}
-
-h1 {
- font-size:clamp(28px,5vw,44px);
- line-height:1.15;
-}
-
-p { color:var(--muted); }
-
-main {
- max-width:1120px;
- margin:25px auto;
- padding:0 20px 50px;
-}
-
-.grid {
- display:grid;
- grid-template-columns:1.1fr .9fr;
- gap:18px;
-}
-
-.card {
- background:var(--panel);
- border:1px solid var(--line);
- border-radius:18px;
- padding:20px;
-}
-
-.drop {
- border:1px dashed #45617e;
- border-radius:14px;
- padding:22px;
- text-align:center;
-}
-
-input,select,textarea {
- width:100%;
- padding:12px;
- margin-top:8px;
- background:#0b1525;
- color:white;
- border:1px solid #344965;
- border-radius:10px;
-}
-
-label {
- display:block;
- margin-top:15px;
-}
-
-video {
- width:100%;
- max-height:400px;
- margin-top:15px;
- border-radius:12px;
- display:none;
-}
-
-button {
- background:var(--accent);
- color:#082018;
- border:0;
- border-radius:10px;
- padding:12px 17px;
- margin-top:15px;
- font-weight:bold;
- cursor:pointer;
-}
-
-button:disabled {
- opacity:.5;
- cursor:not-allowed;
-}
-
-.result {
- background:#0b1726;
- padding:16px;
- margin-top:16px;
- border-radius:12px;
- border:1px solid var(--line);
-}
-
-.hidden { display:none; }
-
-.principles {
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
-}
-
-.principle {
- background:#18263d;
- padding:13px;
- border-radius:12px;
-}
-
-.principle b {
- display:block;
- color:var(--accent);
-}
-
-.warning {
- background:#302619;
- padding:12px;
- border-radius:10px;
- color:#f6d9ad;
-}
-
-footer {
- text-align:center;
- padding:25px;
- color:var(--muted);
- font-size:12px;
-}
-
-@media(max-width:760px) {
- .grid,.principles {
-  grid-template-columns:1fr;
- }
-}
+:root{color-scheme:dark;--bg:#061a2b;--panel:#0b263d;--deep:#04121f;--line:#1d4563;--text:#f3f8fc;--muted:#9dbbd1;--ball:#ff8a1f;--ref:#5cd6ff;--display:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+header,main,footer{max-width:1240px;margin:auto;padding-left:18px;padding-right:18px}
+header{padding-top:20px}
+.table{position:relative;overflow:hidden;border:4px solid #fff;border-radius:6px;padding:34px clamp(20px,5vw,56px);background:linear-gradient(#0d68a8,#09527f);box-shadow:0 24px 50px -24px #000}
+.table:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ffffff55}
+.table:after{content:"";position:absolute;top:0;bottom:0;left:74%;width:12px;background:repeating-linear-gradient(#fff 0 3px,#0000 3px 7px);box-shadow:10px 0 16px #0006}
+.ball{position:absolute;z-index:1;right:9%;top:24%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffe0bd,var(--ball) 45%,#c85a00);box-shadow:-18px 42px 14px -6px #0005;animation:bounce 1.6s ease-out 2}
+@keyframes bounce{50%{transform:translate(-22px,34px)}}
+.table div.copy{position:relative;z-index:1;max-width:68%}
+h1{font:italic 800 clamp(44px,8vw,92px)/.95 var(--display);margin:0 0 12px}
+.copy p{color:#e3f2ff;margin:0}
+h2{font:600 26px/1.2 var(--display);margin:0}p{color:var(--muted);margin:6px 0}
+main{padding-top:22px;padding-bottom:40px}
+.layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.wide{grid-column:1/-1}
+.card{background:var(--panel);border-top:2px solid #ffffffcc;border-radius:4px 4px 18px 18px;padding:20px;min-width:0}
+.cardhead{margin-bottom:16px}
+.videos,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.video-title{display:flex;align-items:center;gap:9px;margin-bottom:8px;font-weight:600}
+.video-title:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.video-box{--c:var(--ball)}.video-box+.video-box{--c:var(--ref)}
+.stage{position:relative;aspect-ratio:16/10;background:var(--deep);border-radius:10px;overflow:hidden;border-bottom:3px solid var(--c)}
+.stage video{width:100%;height:100%;object-fit:contain;display:block}.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.drop{position:absolute;inset:10px;display:grid;place-content:center;justify-items:center;gap:8px;border:2px dashed var(--line);border-radius:8px;cursor:pointer;color:var(--muted);text-align:center;padding:8px}
+.drop b{font-size:34px;line-height:1;color:var(--c);font-weight:400}.drop:hover{border-color:var(--c);color:var(--text)}
+.stage.has .drop{display:none}
+.filepick{display:block;margin-top:8px;font-size:12px;color:var(--muted)}.filepick input{display:block;width:100%;margin-top:4px;font:inherit}
+input::file-selector-button{font:inherit;background:none;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin-right:8px;cursor:pointer}
+label{display:block;font-size:13px;margin:12px 0 6px}
+select,textarea{width:100%;border:1px solid var(--line);background:var(--deep);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+button{font:700 15px "Be Vietnam Pro",system-ui,sans-serif;background:var(--ball);color:#241000;border:0;border-radius:30px;padding:12px 24px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:none;color:var(--text);border:2px solid #fff}
+:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.progress{height:6px;background:var(--deep);border-radius:8px;margin-top:16px}.progress>div{height:100%;width:0;border-radius:8px;background:var(--ball);transition:width .2s}
+.status{color:var(--muted);margin-top:8px;font-size:13px}
+.scrub{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--muted)}.scrub input{flex:1;min-width:0;accent-color:var(--ball)}
+.viewer{height:390px;background:var(--deep);border-radius:10px;overflow:hidden;touch-action:none}.viewer canvas{width:100%;height:100%;display:block}
+.tip{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.metric{padding:18px 14px;background:var(--panel)}.metric small{display:block;font-size:13px}
+.metric strong{display:block;font:italic 800 58px/1.1 var(--display);color:var(--ball)}
+.metric em{display:block;font-style:normal;font-size:12px;color:var(--ref)}
+.finding{padding:12px 0;border-top:1px solid var(--line)}.finding b:first-letter{text-transform:uppercase}.finding p{font-size:13px}
+.reference{display:grid;grid-template-columns:repeat(3,1fr);column-gap:26px}.refitem{border-top:1px solid var(--line);padding:14px 0}.refitem b{display:block}.refitem span{font-size:13px;color:var(--muted)}
+footer{padding-bottom:28px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.reference{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.videos,.fields,.reference{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.viewer{height:300px}.table:after,.ball{display:none}.table div.copy{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
-<header>
- <p>SỬA KỸ THUẬT · BÓNG BÀN ĐỈNH CAO</p>
-
- <h1>Sửa kỹ thuật dựa trên nền bóng bàn số 1 thế giới</h1>
-
- <p>
- Đăng video tập luyện và sử dụng AI nhận diện tư thế
- để hỗ trợ kiểm tra kỹ thuật bóng bàn.
- </p>
-</header>
-
+<header><div class="table"><span class="ball" aria-hidden="true"></span><div class="copy"><h1>Table Tennis AI Coach</h1><p>Đặt video của bạn cạnh video mẫu, so sánh chuyển động bằng khung xương 3D.</p><p>Bản thử nghiệm</p></div></div></header>
 <main>
-
-<div class="grid">
-
-<section class="card">
-
-<h2>01 / Video tập luyện</h2>
-
-<div class="drop">
- <b>Chọn video bóng bàn</b>
- <p>MP4, WebM hoặc MOV</p>
- <input id="videoFile" type="file" accept="video/*">
-</div>
-
-<video id="player" controls playsinline></video>
-
-<label>Kỹ thuật muốn phân tích</label>
-
-<select id="skill">
- <option value="fh">Forehand loop</option>
- <option value="bh">Backhand loop / flick</option>
- <option value="foot">Bộ chân</option>
- <option value="serve">Giao bóng</option>
- <option value="receive">Đỡ giao bóng</option>
- <option value="block">Block / counter-topspin</option>
-</select>
-
-<label>Góc quay</label>
-
-<select id="view">
- <option>Góc ngang</option>
- <option>Góc phía sau</option>
- <option>Góc chính diện</option>
-</select>
-
-<label>Ghi chú</label>
-
-<textarea id="notes"
-placeholder="Mô tả lỗi bạn đang gặp..."></textarea>
-
-<button id="loadModel">
- Kết nối AI nhận diện tư thế
-</button>
-
-<button id="analyze" disabled>
- Phân tích video
-</button>
-
-<div id="status" class="result">
- Chưa kết nối AI.
-</div>
-
-<div id="result" class="result hidden"></div>
-
-</section>
-
-<aside class="card">
-
-<h2>02 / Nguyên tắc huấn luyện</h2>
-
-<div class="principles">
-
-<div class="principle">
- <b>先动脚 — Chân trước</b>
- Di chuyển để vào vị trí đánh thuận lợi.
-</div>
-
-<div class="principle">
- <b>重心转换 — Chuyển trọng tâm</b>
- Phối hợp chân, hông và thân người.
-</div>
-
-<div class="principle">
- <b>迎前击球 — Đón bóng phía trước</b>
- Chọn điểm tiếp xúc phù hợp.
-</div>
-
-<div class="principle">
- <b>还原 — Hồi vị</b>
- Trở về tư thế sẵn sàng sau cú đánh.
-</div>
-
-<div class="principle">
- <b>协调发力 — Phát lực phối hợp</b>
- Phối hợp các bộ phận cơ thể.
-</div>
-
-<div class="principle">
- <b>稳定性 — Tính ổn định</b>
- Ưu tiên chất lượng bóng ổn định.
-</div>
-
-</div>
-
-<div class="warning" style="margin-top:15px">
- AI hiện nhận diện tư thế cơ thể, chưa xác định chính xác
- mặt vợt, bóng và điểm tiếp xúc.
-</div>
-
-</aside>
-</div>
-
-<section class="card" style="margin-top:18px">
-
-<h2>03 / Cách quay video</h2>
-
-<div class="principles">
-
-<div class="principle">
- <b>Góc ngang</b>
- Quan sát động tác và điểm tiếp xúc.
-</div>
-
-<div class="principle">
- <b>Góc phía sau</b>
- Quan sát bộ chân và hồi vị.
-</div>
-
-<div class="principle">
- <b>Đủ ánh sáng</b>
- Giúp AI nhận diện cơ thể tốt hơn.
-</div>
-
-<div class="principle">
- <b>Quay nhiều quả</b>
- Nên quay 5–10 quả liên tiếp.
-</div>
-
-</div>
-</section>
-
+ <div class="layout">
+  <section class="card wide">
+   <div class="cardhead"><div><h2>So sánh hai video</h2></div></div>
+   <div class="videos">
+    <div class="video-box">
+     <div class="video-title"><span>Video của bạn</span></div>
+     <div class="stage"><video id="userVideo" controls playsinline></video><canvas id="userOverlay"></canvas><label class="drop" for="userFile"><b>+</b>Chọn video của bạn</label></div>
+     <label class="filepick">Chọn video tập luyện<input id="userFile" type="file" accept="video/*"></label>
+    </div>
+    <div class="video-box">
+     <div class="video-title"><span>Video mẫu</span></div>
+     <div class="stage"><video id="refVideo" controls playsinline></video><canvas id="refOverlay"></canvas><label class="drop" for="refFile"><b>+</b>Chọn video mẫu</label></div>
+     <label class="filepick">Chọn video mẫu để so sánh<input id="refFile" type="file" accept="video/*"></label>
+    </div>
+   </div>
+   <div class="fields"><div><label for="skill">Kỹ thuật đang phân tích</label>
+   <select id="skill">
+    <option>Forehand loop – Giật thuận tay</option><option>Backhand loop – Giật trái tay</option><option>Footwork – Di chuyển bộ chân</option><option>Serve – Giao bóng</option><option>Receive – Đỡ giao bóng</option><option>Block / Counter-topspin</option>
+   </select>
+   </div><div><label for="view">Góc quay chính</label>
+   <select id="view"><option value="diagonal">Góc chéo 30–45°</option><option value="side">Góc ngang</option><option value="front">Góc chính diện</option><option value="back">Góc phía sau</option></select>
+   </div></div><label for="notes">Ghi chú của bạn</label><textarea id="notes" placeholder="Ví dụ: muốn cải thiện chuyển trọng tâm và hồi vị sau cú giật..."></textarea>
+   <div class="actions"><button id="analyzeBtn" disabled>Phân tích & so sánh</button><button class="secondary" id="modelBtn">Tải AI 3D</button></div>
+   <div class="progress"><div id="progressBar"></div></div>
+   <div class="status" id="status">Chọn cả hai video, sau đó tải AI 3D để bắt đầu.</div>
+   <div class="scrub"><span>Đồng bộ</span><input id="syncRange" type="range" min="0" max="100" value="0" disabled><span id="syncLabel">0%</span></div>
+  </section>
+  <section class="card">
+   <div class="cardhead"><div><h2>Mô hình chuyển động 3D</h2></div></div>
+   <div class="viewer"><canvas id="threeCanvas"></canvas></div>
+   <p style="font-size:12px;margin-top:9px">Kéo để xoay góc nhìn · cuộn để phóng to. Hai mô hình được đặt cạnh nhau để quan sát.</p>
+   <div class="scrub"><span>Khung hình</span><input id="frameRange" type="range" min="0" max="0" value="0" disabled><span id="frameLabel">—</span></div>
+   <div class="tip">Mô hình 3D là ước lượng từ camera đơn. Để so sánh có ý nghĩa, hai video nên quay cùng góc, toàn thân rõ nét và cùng một kỹ thuật.</div>
+  </section>
+  <section class="card">
+   <div class="cardhead"><div><h2>Chỉ số chuyển động</h2></div></div>
+   <div class="metrics">
+    <div class="metric"><small>Góc gối trung bình</small><strong id="kneeA">—</strong><em id="kneeDiff">Video mẫu: —</em></div>
+    <div class="metric"><small>Góc khuỷu trung bình</small><strong id="elbowA">—</strong><em id="elbowDiff">Video mẫu: —</em></div>
+    <div class="metric"><small>Độ nghiêng thân</small><strong id="torsoA">—</strong><em id="torsoDiff">Video mẫu: —</em></div>
+    <div class="metric"><small>Biên độ xoay vai–hông</small><strong id="rotationA">—</strong><em id="rotationDiff">Video mẫu: —</em></div>
+   </div>
+  </section>
+  <section class="card">
+   <div class="cardhead"><div><h2>Nhận xét & gợi ý</h2></div></div>
+   <div id="report"><p>Chưa có dữ liệu. Sau khi phân tích, hệ thống sẽ hiển thị những khác biệt đo được giữa hai video.</p></div>
+  </section>
+ </div>
+ <section class="card" style="margin-top:18px">
+  <div class="cardhead"><div><h2>Nguyên tắc kỹ thuật tham chiếu</h2></div></div>
+  <div class="reference">
+   <div class="refitem"><b>先动脚 · Chân trước</b><span>Di chuyển chân để đưa cơ thể vào vị trí đánh bóng.</span></div>
+   <div class="refitem"><b>重心转换 · Chuyển trọng tâm</b><span>Quan sát sự dịch chuyển cơ thể giữa hai chân.</span></div>
+   <div class="refitem"><b>迎前击球 · Đánh bóng phía trước</b><span>Điểm tiếp xúc cần ở vị trí thuận lợi trước cơ thể.</span></div>
+   <div class="refitem"><b>还原 · Hồi vị</b><span>Trở về tư thế sẵn sàng sau động tác.</span></div>
+   <div class="refitem"><b>协调发力 · Phối hợp lực</b><span>Chân, hông, thân và tay phối hợp liên tục.</span></div>
+   <div class="refitem"><b>稳定性 · Ổn định</b><span>Giữ thăng bằng trong và sau cú đánh.</span></div>
+  </div>
+ </section>
 </main>
-
-<footer>
- Bản thử nghiệm AI phân tích tư thế bằng MediaPipe.
- Kết quả chỉ mang tính tham khảo.
-</footer>
+<footer>Prototype độc lập chạy trong trình duyệt. AI pose estimation sử dụng MediaPipe Pose Landmarker; Three.js hiển thị bộ xương 3D. Chưa nhận diện bóng, mặt vợt, điểm chạm, độ xoáy hoặc lực tác động. Kết quả không thay thế đánh giá trực tiếp của HLV.</footer>
 
 <script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-import {
- FilesetResolver,
- PoseLandmarker
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-
-const fileInput = document.getElementById("videoFile");
-const player = document.getElementById("player");
-const statusBox = document.getElementById("status");
-const analyzeBtn = document.getElementById("analyze");
-
-let currentUrl = null;
-let poseLandmarker = null;
-let modelReady = false;
-
-function say(text) {
- statusBox.textContent = text;
+const $=id=>document.getElementById(id);
+const userVideo=$("userVideo"),refVideo=$("refVideo");
+let userURL=null,refURL=null,landmarker=null,ready=false;
+let userData=[],refData=[],currentIndex=0;
+const connections=[[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[12,14],[14,16],[16,18],[16,20],[16,22],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32],[0,11],[0,12]];
+function setStatus(s){$("status").textContent=s}
+function setProgress(v){$("progressBar").style.width=Math.max(0,Math.min(100,v))+"%"}
+function attachFile(inputId,video,isUser){
+ $(inputId).addEventListener("change",()=>{
+  const f=$(inputId).files?.[0];if(!f)return;
+  const url=URL.createObjectURL(f);
+  if(isUser){if(userURL)URL.revokeObjectURL(userURL);userURL=url;userData=[]}
+  else{if(refURL)URL.revokeObjectURL(refURL);refURL=url;refData=[]}
+  video.src=url;video.load();video.parentElement.classList.add("has");$("analyzeBtn").disabled=!(ready&&userURL&&refURL);
+  setStatus(isUser?"Đã tải video của bạn.":"Đã tải video mẫu.");
+ });
 }
+attachFile("userFile",userVideo,true);attachFile("refFile",refVideo,false);
 
-fileInput.addEventListener("change", () => {
-
- const file = fileInput.files[0];
- if (!file) return;
-
- if (currentUrl) URL.revokeObjectURL(currentUrl);
-
- currentUrl = URL.createObjectURL(file);
-
- player.src = currentUrl;
- player.style.display = "block";
- player.load();
-
- analyzeBtn.disabled = !modelReady;
-
- say("Đã tải video: " + file.name);
-
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x04121f);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(3.6,2.2,5.4);
+const renderer=new THREE.WebGLRenderer({canvas:$("threeCanvas"),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+scene.add(new THREE.HemisphereLight(0xcfe8ff,0x26354b,2));
+const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(2,5,4);scene.add(light);
+const floor=new THREE.GridHelper(5,20,0xffffff,0x1d4563);floor.position.y=-1.05;scene.add(floor);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.0,0);
+const groupA=new THREE.Group(),groupB=new THREE.Group();scene.add(groupA,groupB);
+function resize(){const r=$("threeCanvas").getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe($("threeCanvas").parentElement);resize();
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
+function clearGroup(g){while(g.children.length){const o=g.children.pop();o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}}
+function draw3D(g,pts,color,offset){
+ clearGroup(g);if(!pts?.length)return;
+ const p=pts.map(v=>new THREE.Vector3(v.x+offset,-v.y,-v.z));
+ const mat=new THREE.LineBasicMaterial({color});
+ const seg=[];for(const [a,b] of connections)if(p[a]&&p[b])seg.push(p[a],p[b]);
+ g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),mat));
+ const sphere=new THREE.SphereGeometry(.022,8,7),jm=new THREE.MeshStandardMaterial({color});
+ p.forEach(v=>{const m=new THREE.Mesh(sphere,jm);m.position.copy(v);g.add(m)});
+}
+function angle(a,b,c){const u=new THREE.Vector3(a.x-b.x,a.y-b.y,a.z-b.z),v=new THREE.Vector3(c.x-b.x,c.y-b.y,c.z-b.z);return u.length()&&v.length()?THREE.MathUtils.radToDeg(u.angleTo(v)):null}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const span=a=>a.length?Math.max(...a)-Math.min(...a):null;
+function metrics(p){
+ const knee=[],elbow=[],torso=[],rot=[];
+ for(const x of p){
+  const l=x.world;if(!l)continue;
+  const kl=angle(l[23],l[25],l[27]),kr=angle(l[24],l[26],l[28]);
+  const el=angle(l[11],l[13],l[15]),er=angle(l[12],l[14],l[16]);
+  if(kl!=null&&kr!=null)knee.push((kl+kr)/2);
+  if(el!=null&&er!=null)elbow.push((el+er)/2);
+  const sh={x:(l[11].x+l[12].x)/2,y:(l[11].y+l[12].y)/2,z:(l[11].z+l[12].z)/2};
+  const hip={x:(l[23].x+l[24].x)/2,y:(l[23].y+l[24].y)/2,z:(l[23].z+l[24].z)/2};
+  const v=new THREE.Vector3(sh.x-hip.x,sh.y-hip.y,sh.z-hip.z);
+  torso.push(THREE.MathUtils.radToDeg(Math.acos(Math.min(1,Math.abs(v.y)/Math.max(v.length(),1e-6)))));
+  const sa=Math.atan2(l[12].z-l[11].z,l[12].x-l[11].x),ha=Math.atan2(l[24].z-l[23].z,l[24].x-l[23].x);
+  let d=Math.abs(THREE.MathUtils.radToDeg(sa-ha))%180;rot.push(Math.min(d,180-d));
+ }
+ return {knee:avg(knee),elbow:avg(elbow),torso:avg(torso),rotation:span(rot)};
+}
+function nearest(data,progress){if(!data.length)return null;return data[Math.min(data.length-1,Math.round(progress*(data.length-1)))];}
+function drawOverlay(canvas,video,frame,color){
+ const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width*devicePixelRatio)),h=Math.max(1,Math.round(r.height*devicePixelRatio));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const c=canvas.getContext("2d");c.clearRect(0,0,w,h);if(!frame?.image)return;
+ const vw=video.videoWidth||16,vh=video.videoHeight||9,scale=Math.min(w/vw,h/vh),dw=vw*scale,dh=vh*scale,ox=(w-dw)/2,oy=(h-dh)/2;
+ const lm=frame.image;c.lineWidth=2.2*devicePixelRatio;c.strokeStyle=color;c.fillStyle=color;
+ c.beginPath();for(const [a,b] of connections){if(lm[a]&&lm[b]&&(lm[a].visibility??1)>.35&&(lm[b].visibility??1)>.35){c.moveTo(ox+lm[a].x*dw,oy+lm[a].y*dh);c.lineTo(ox+lm[b].x*dw,oy+lm[b].y*dh)}}c.stroke();
+ for(const q of lm){if((q.visibility??1)>.4){c.beginPath();c.arc(ox+q.x*dw,oy+q.y*dh,2.6*devicePixelRatio,0,Math.PI*2);c.fill()}}
+}
+function showFrame(index){
+ currentIndex=index;const max=Math.max(userData.length,refData.length)-1,progress=max>0?index/max:0;
+ const a=nearest(userData,progress),b=nearest(refData,progress);
+ if(a){draw3D(groupA,a.world,0xff8a1f,-.8);drawOverlay($("userOverlay"),userVideo,a, "#ff8a1f");}
+ if(b){draw3D(groupB,b.world,0x5cd6ff,.8);drawOverlay($("refOverlay"),refVideo,b, "#5cd6ff");}
+ if(a&&Number.isFinite(userVideo.duration))userVideo.currentTime=Math.min(userVideo.duration-.02,a.time);
+ if(b&&Number.isFinite(refVideo.duration))refVideo.currentTime=Math.min(refVideo.duration-.02,b.time);
+ $("frameLabel").textContent=(index+1)+"/"+(max+1);
+}
+$("syncRange").addEventListener("input",e=>{
+ const p=Number(e.target.value)/100;$("syncLabel").textContent=e.target.value+"%";
+ if(userData.length&&refData.length){const n=Math.max(userData.length,refData.length)-1;$("frameRange").value=Math.round(p*n);showFrame(Math.round(p*n))}
 });
-
-document.getElementById("loadModel").addEventListener("click", async () => {
-
- const btn = document.getElementById("loadModel");
-
- btn.disabled = true;
-
- say("Đang tải mô hình AI...");
-
- try {
-
-  const vision = await FilesetResolver.forVisionTasks(
-   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-  );
-
-  poseLandmarker = await PoseLandmarker.createFromOptions(
-   vision,
-   {
-    baseOptions: {
-     modelAssetPath:
-     "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
-     delegate: "CPU"
-    },
-    runningMode: "VIDEO",
-    numPoses: 1
+$("frameRange").addEventListener("input",e=>{const n=Math.max(userData.length,refData.length)-1,p=n>0?Number(e.target.value)/n:0;$("syncRange").value=Math.round(p*100);$("syncLabel").textContent=$("syncRange").value+"%";showFrame(Number(e.target.value))});
+$("modelBtn").addEventListener("click",async()=>{
+ $("modelBtn").disabled=true;setStatus("Đang tải MediaPipe Pose Landmarker 3D...");
+ try{
+  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"CPU"},runningMode:"IMAGE",numPoses:1});
+  ready=true;$("analyzeBtn").disabled=!(userURL&&refURL);setStatus("AI đã sẵn sàng. Chọn đủ hai video rồi nhấn Phân tích & so sánh.");
+ }catch(e){console.error(e);setStatus("Không tải được mô hình AI. Kiểm tra Internet và thử lại: "+e.message);$("modelBtn").disabled=false}
+});
+function seek(video,t){return new Promise((resolve,reject)=>{
+ let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);video.removeEventListener("seeked",finish);resolve()};
+ const timer=setTimeout(()=>{if(done)return;done=true;video.removeEventListener("seeked",finish);reject(new Error("Không tua được video."))},6000);
+ video.addEventListener("seeked",finish,{once:true});video.currentTime=t;if(Math.abs(video.currentTime-t)<.005&&video.readyState>=2)finish();
+})}
+async function analyzeVideo(video,label,onProgress){
+ if(!video.duration||!Number.isFinite(video.duration))throw new Error(label+": video chưa tải xong hoặc không đọc được.");
+ const n=Math.min(40,Math.max(12,Math.ceil(video.duration*1.4))),times=Array.from({length:n},(_,i)=>Math.max(0,Math.min(video.duration-.04,.02+(video.duration-.05)*i/(n-1))));
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");const result=[];
+ for(let i=0;i<times.length;i++){
+  await seek(video,times[i]);const vw=video.videoWidth||640,vh=video.videoHeight||360,scale=Math.min(640/vw,360/vh);
+  canvas.width=Math.max(1,Math.round(vw*scale));canvas.height=Math.max(1,Math.round(vh*scale));ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const out=landmarker.detect(canvas),im=out.landmarks?.[0],world=out.worldLandmarks?.[0];
+  if(im&&world){
+   const needed=[11,12,13,14,15,16,23,24,25,26,27,28];
+   if(needed.every(j=>im[j]&&(im[j].visibility??1)>.35)){
+    result.push({time:times[i],image:im.map(q=>({x:q.x,y:q.y,visibility:q.visibility??1})),world:world.map(q=>({x:q.x,y:q.y,z:q.z}))});
    }
-  );
-
-  modelReady = true;
-
-  analyzeBtn.disabled = !fileInput.files.length;
-
-  say("AI đã sẵn sàng!");
-
- } catch(error) {
-
-  console.error(error);
-
-  say("Không tải được AI. Hãy kiểm tra Internet.");
-
-  btn.disabled = false;
-
+  }
+  onProgress((i+1)/times.length);
  }
-
-});
-
-function angle(a,b,c) {
-
- const v1 = {
-  x:a.x-b.x,
-  y:a.y-b.y
- };
-
- const v2 = {
-  x:c.x-b.x,
-  y:c.y-b.y
- };
-
- const d = (
-  v1.x*v2.x + v1.y*v2.y
- ) / (
-  Math.hypot(v1.x,v1.y) *
-  Math.hypot(v2.x,v2.y)
- );
-
- return Math.acos(
-  Math.max(-1,Math.min(1,d))
- ) * 180 / Math.PI;
-
+ if(result.length<5)throw new Error(label+": không nhận diện đủ cơ thể. Quay rõ toàn thân, đủ sáng và không bị che khuất.");
+ return result;
 }
-
-function avg(arr) {
-
- return arr.length
-  ? arr.reduce((a,b)=>a+b,0)/arr.length
-  : 0;
-
+function fmt(x){return x==null?"—":Math.round(x)+"°"}
+function putMetric(idA,idD,a,b,key){
+ $(idA).textContent=fmt(a[key]);
+ $(idD).textContent="Video mẫu: "+fmt(b[key])+(a[key]==null||b[key]==null?" · chưa đủ dữ liệu":" · chênh "+fmt(Math.abs(a[key]-b[key])));
 }
-
-document.getElementById("analyze").addEventListener("click", async () => {
-
- if (!poseLandmarker || !player.duration) {
-  say("Hãy chọn video và kết nối AI trước.");
-  return;
- }
-
- analyzeBtn.disabled = true;
-
- say("Đang phân tích video...");
-
- try {
-
-  const duration = player.duration;
-
-  const samples = Math.min(
-   36,
-   Math.max(12,Math.ceil(duration*2))
-  );
-
-  const times = Array.from(
-   {length:samples},
-   (_,i)=>Math.min(
-    duration-0.03,
-    duration*0.03 + duration*0.94*i/(samples-1)
-   )
-  );
-
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  canvas.width = 640;
-  canvas.height = 360;
-
-  const kneeL = [];
-  const kneeR = [];
-  const elbowL = [];
-  const elbowR = [];
-  const torso = [];
-
-  for (let i=0;i<times.length;i++) {
-
-   player.currentTime = times[i];
-
-   await new Promise(resolve => {
-
-    player.addEventListener(
-     "seeked",
-     resolve,
-     {once:true}
-    );
-
-   });
-
-   ctx.drawImage(
-    player,
-    0,0,
-    canvas.width,
-    canvas.height
-   );
-
-   const output = poseLandmarker.detectForVideo(
-    canvas,
-    performance.now()
-   );
-
-   const p = output.landmarks?.[0];
-
-   if (!p) continue;
-
-   const visible = id =>
-    p[id] && (p[id].visibility ?? 1) > 0.45;
-
-   if (![11,12,13,14,15,16,23,24,25,26,27,28].every(visible))
-    continue;
-
-   kneeL.push(angle(p[23],p[25],p[27]));
-   kneeR.push(angle(p[24],p[26],p[28]));
-
-   elbowL.push(angle(p[11],p[13],p[15]));
-   elbowR.push(angle(p[12],p[14],p[16]));
-
-   const shoulder = {
-    x:(p[11].x+p[12].x)/2,
-    y:(p[11].y+p[12].y)/2
-   };
-
-   const hip = {
-    x:(p[23].x+p[24].x)/2,
-    y:(p[23].y+p[24].y)/2
-   };
-
-   torso.push(Math.abs(shoulder.x-hip.x));
-
-  }
-
-  if (kneeL.length < 5)
-   throw new Error("Không nhận diện đủ cơ thể.");
-
-  const meanKnee = avg([...kneeL,...kneeR]);
-  const meanElbow = avg([...elbowL,...elbowR]);
-  const meanTorso = avg(torso);
-
-  const findings = [];
-
-  if (meanKnee > 155) {
-   findings.push(
-    "Góc gối trung bình khá mở. Hãy kiểm tra xem tư thế chuẩn bị có quá thẳng không."
-   );
-  } else if (meanKnee < 95) {
-   findings.push(
-    "Góc gối trung bình khá khép. Kiểm tra xem bạn có đang hạ thấp quá mức không."
-   );
-  } else {
-   findings.push(
-    "Góc gối trung bình nằm trong vùng gập vừa phải ở các khung hình được nhận diện."
-   );
-  }
-
-  if (meanElbow > 155) {
-   findings.push(
-    "Khuỷu tay có xu hướng duỗi nhiều. Hãy kiểm tra động tác vươn tay."
-   );
-  } else if (meanElbow < 65) {
-   findings.push(
-    "Khuỷu tay có lúc gập khá sâu. Kiểm tra xem tay có co quá sát người không."
-   );
-  } else {
-   findings.push(
-    "Góc khuỷu trung bình không có dấu hiệu duỗi hoặc gập cực đoan."
-   );
-  }
-
-  if (meanTorso > 0.13) {
-   findings.push(
-    "Vai lệch ngang so với hông tương đối rõ ở một số khung hình. Cần kiểm tra sự cân bằng thân người."
-   );
-  } else {
-   findings.push(
-    "Độ lệch vai-hông nhìn chung không lớn ở các khung hình lấy mẫu."
-   );
-  }
-
-  const result = document.getElementById("result");
-
-  const notes = document.getElementById("notes").value;
-
-  result.innerHTML = `
-   <h3>PHIẾU PHÂN TÍCH VIDEO</h3>
-
-   <p>
-    Kỹ thuật:
-    ${document.getElementById("skill").selectedOptions[0].text}
-   </p>
-
-   <p>
-    Số khung hình nhận diện:
-    ${kneeL.length}
-   </p>
-
-   <p>Góc gối trung bình: ${Math.round(meanKnee)}°</p>
-
-   <p>Góc khuỷu trung bình: ${Math.round(meanElbow)}°</p>
-
-   <h4>Nhận xét AI</h4>
-
-   <ul>
-    ${findings.map(x=>`<li>${x}</li>`).join("")}
-   </ul>
-
-   <p>Ghi chú: ${notes.replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-   }[c]))}</p>
-
-   <div class="warning">
-    Đây là kết quả nhận diện tư thế thử nghiệm.
-    AI chưa thể xác định chính xác góc vợt,
-    điểm chạm bóng và độ xoáy.
-   </div>
-  `;
-
-  result.classList.remove("hidden");
-
-  say("Phân tích hoàn tất!");
-
- } catch(error) {
-
-  console.error(error);
-
-  say("Lỗi phân tích: " + error.message);
-
- } finally {
-
-  analyzeBtn.disabled = !modelReady || !fileInput.files.length;
-
- }
-
+function buildReport(a,b){
+ const names={knee:"góc gối",elbow:"góc khuỷu tay",torso:"độ nghiêng thân",rotation:"biên độ xoay vai–hông"};
+ const rows=Object.keys(names).map(k=>{
+  if(a[k]==null||b[k]==null)return `<div class="finding"><b>${names[k]}</b><p>Không đủ dữ liệu để so sánh chỉ số này.</p></div>`;
+  const d=Math.abs(a[k]-b[k]);return `<div class="finding"><b>${names[k]}: chênh ${Math.round(d)}°</b><p>${d<8?"Hai video có chỉ số trung bình tương đối gần nhau ở phép đo này.": "Hai video có khác biệt ở phép đo này. Hãy xem lại cùng giai đoạn của động tác để xác định khác biệt có ý nghĩa kỹ thuật hay không."}</p></div>`;
+ }).join("");
+ const notes=$("notes").value.trim().replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ $("report").innerHTML=`<p><b>${$("skill").value}</b></p>${rows}<div class="finding"><b>Điểm cần nhớ</b><p>Chỉ số trung bình không xác định ai đánh tốt hơn. Cần so sánh cùng pha động tác, cùng góc quay và cùng kỹ thuật. Đặc biệt, hệ thống chưa đo điểm chạm bóng, mặt vợt, tốc độ bóng hoặc độ xoáy.</p>${notes?`<p><b>Ghi chú của bạn:</b> ${notes}</p>`:""}</div>`;
+}
+$("analyzeBtn").addEventListener("click",async()=>{
+ if(!ready||!userURL||!refURL)return;
+ $("analyzeBtn").disabled=true;$("modelBtn").disabled=true;setProgress(0);userData=[];refData=[];
+ try{
+  setStatus("Đang phân tích video của bạn...");
+  userData=await analyzeVideo(userVideo,"Video của bạn",v=>setProgress(v*48));
+  setStatus("Đang phân tích video mẫu...");
+  refData=await analyzeVideo(refVideo,"Video mẫu",v=>setProgress(48+v*48));
+  const a=metrics(userData),b=metrics(refData);
+  putMetric("kneeA","kneeDiff",a,b,"knee");putMetric("elbowA","elbowDiff",a,b,"elbow");
+  putMetric("torsoA","torsoDiff",a,b,"torso");putMetric("rotationA","rotationDiff",a,b,"rotation");
+  const max=Math.max(userData.length,refData.length)-1;
+  $("frameRange").max=max;$("frameRange").value=0;$("frameRange").disabled=false;
+  $("syncRange").disabled=false;$("syncRange").value=0;$("syncLabel").textContent="0%";
+  showFrame(0);buildReport(a,b);setProgress(100);
+  setStatus(`Hoàn tất. Nhận diện được ${userData.length} khung hình ở video của bạn và ${refData.length} khung hình ở video mẫu.`);
+ }catch(e){console.error(e);setStatus("Chưa phân tích được: "+e.message)}
+ finally{$("analyzeBtn").disabled=!(ready&&userURL&&refURL);$("modelBtn").disabled=false}
 });
-
 </script>
-
 </body>
 </html>
